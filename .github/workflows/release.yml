@@ -9,6 +9,8 @@ on:
 
 jobs:
   build:
+    outputs:
+      node-version: ${{ steps.runtime.outputs.node-version }}
     runs-on: "${{ vars.CI_RUNNER_SMALL || 'ubuntu-latest' }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -25,9 +27,10 @@ jobs:
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
       - name: ⎔ Setup Node.js
+        id: runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: pnpm
 
       - name: 📥 Install dependencies
@@ -95,7 +98,7 @@ jobs:
       - name: ⎔ Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
+          node-version: ${{ needs.build.outputs.node-version }}
           registry-url: "https://registry.npmjs.org"
 
       - name: 📦 Publish to NPM
@@ -116,7 +119,7 @@ jobs:
       - name: ⎔ Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
+          node-version-file: .node-version
 
       - name: 📝 Update Changelog
         run: npx changelogithub
